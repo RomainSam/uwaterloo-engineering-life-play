@@ -1,11 +1,19 @@
-"""Package the already-built game without dependencies, credentials, or player saves."""
+"""
+Comment by Quin
+Package the already-built game without dependencies, credentials, or player saves.
+"""
 from pathlib import Path
 import json
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
-
+"""
+Comment by Yi
+this function creates a zip file of all the files  you need to run the game automatically
+input: no inputs
+returns: no returns
+"""
 def main():
     dist = ROOT / "dist"
     if not (dist / "index.html").is_file():

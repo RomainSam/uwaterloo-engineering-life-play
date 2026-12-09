@@ -8,13 +8,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def main():
 """
 Comment by Yi
 this function creates a zip file of all the files  you need to run the game automatically
 input: no inputs
 returns: no returns
 """
-def main():
     dist = ROOT / "dist"
     if not (dist / "index.html").is_file():
         raise SystemExit("Run npm run build before packaging.")

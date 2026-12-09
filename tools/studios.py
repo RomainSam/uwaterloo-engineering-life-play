@@ -25,6 +25,15 @@ STUDIOS = {
 
 
 def cards():
+    """
+    Comment by Sam
+    Creates Choice Cards from the entries in STUDIOS (above). 
+    For each program in STUDIOS, create one card for the E7 location and one card for the Dana location.
+    Args: 
+        None
+    Returns:
+        list[dict]: A list of studio-card dictionaries. Each dictionary contains the program, location, name, description, and ID. 
+    """
     deck = []
     for program, (project, brief, study, question) in STUDIOS.items():
         for location, title, description in (("e7", project, brief), ("dana", study, question)):
@@ -34,6 +43,18 @@ def cards():
 
 
 def main():
+    """
+    Comment by Sam
+    Generates the studio catalog, or checks that the existing catalog is current. 
+    Args: 
+        None
+        Optional: --check, a Boolean flag. When True, args.check is True, otherwise it is False.
+    Returns: 
+        None. However:
+        Without --check, writes JSON content to OUTPUT
+        With --check, the file is verified. 
+        If the check fails, SystemExit is raised.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check the committed browser catalog")
     args = parser.parse_args()

@@ -26,7 +26,7 @@ STAGES = {"admissions", "choice", "event", "assessment", "report", "ended"}
 
 def validate_payload(payload: Any) -> dict[str, Any]:
     """
-    Comment by Sam
+    Comment by Yi
     Validates game data before allowing the data to be stored.
     checks the version of the save, player info, and required information. 
     makes sure that the values, save timestamp, and file sizes are valid
@@ -121,7 +121,7 @@ class SaveStore:
         Comment by Sam
         retrieves all saved game data from database
         Args: 
-            self:refers to the current instance of the Savestore class
+            self: refers to the current instance of the Savestore class
         Returns:
             returns a dict[str,any] mapping save slots as strings to their corresponding payload
         """
@@ -130,9 +130,23 @@ class SaveStore:
 
 
 class GameServer(ThreadingHTTPServer):
+    """
+    Comment by Sam
+    threaded request handler to help handle save data requests 
+    prevents program from overloading and shutting down
+    """
     daemon_threads = True
 
     def __init__(self, address: tuple[str, int], directory: Path, store: SaveStore):
+        """
+        Comment by Sam
+        Initialises game server with address, files, and SaveStore
+        uses custom Handler class
+        Args: 
+        address: A tuple containing server hostname and port
+        directory: path to directory containing game files
+        store: Savestore instance used to manage save data
+        """
         self.directory = directory.resolve()
         self.store = store
         super().__init__(address, Handler)

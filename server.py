@@ -159,12 +159,40 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(args[2].directory), **kwargs)
 
     def end_headers(self) -> None:
+         """ 	Comment by Sam
+        Adds security and caching headers to the HTTP response.
+
+        Prevents MIME-type sniffing, restricts referrer information to the
+        same origin, and sets the cache policy based on whether the requested
+        path is an API route. The completed headers are then sent using the
+        parent request handler.
+
+        Args: 
+	        self: Refers to the current instance of the save store class.
+        Returns:
+            None.
+        """
+
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Cache-Control", "no-store" if self.path.startswith("/api/") else "no-cache")
         super().end_headers()
 
     def local_request(self) -> bool:
+         """	Comment by Sam
+        Checks whether the request comes from an allowed local origin.
+
+        Verifies that the Host header refers to this server through either
+        127.0.0.1 or localhost. If an Origin header is present, also verifies
+        that it matches the request host.
+        Args: 
+	        self: Refers to the current instance of the save store class.
+
+        Returns:
+            bool: True if the request is local and has an allowed origin;
+            otherwise, False after sending a forbidden response.
+        """
+
         port = self.server.server_port
         host = self.headers.get("Host", "")
         if host not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
@@ -177,6 +205,22 @@ class Handler(SimpleHTTPRequestHandler):
         return True
 
     def reply(self, status: int, body: dict[str, Any]) -> None:
+        """	Comment by Quin
+        Sends an HTTP response with a JSON body.
+
+        Args:
+            status: The HTTP status code to send.
+            body: The dictionary to serialize as JSON and send to the client.
+	        self: Refers to the current instance of the save store class.
+
+        Returns:
+            None.
+        If the body contains an unsupported value, such as
+            NaN or infinity, raises ValueError.
+        If the body contains an object that cannot be
+            serialized to JSON, raises TypeError.
+        """
+
         data = json.dumps(body, allow_nan=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -185,6 +229,21 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self) -> None:
+        """
+        Comment by Sam
+        Handles GET requests for API endpoints and static files.
+
+        Args: 
+            self: Refers to the current instance of the save store class.
+        Responds to the health endpoint with service information and to the
+        saves endpoint with all stored save data. Unknown API routes receive
+        a not-found response. Non-API requests are handled by the parent
+        request handler.
+
+        Returns:
+            None.
+        """
+
         if not self.local_request():
             return
         route = urlsplit(self.path).path
@@ -198,6 +257,20 @@ class Handler(SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_PUT(self) -> None:
+        """
+        Comment by Sam
+        Handles a PUT request to store game-save data.
+
+        Args: 
+            self: Refers to the current instance of the save store class.
+        Accepts local requests to one of the three save-slot routes, validates
+        that the request contains JSON within the permitted size limit, and
+        stores the decoded data in the corresponding save slot.
+
+        Returns:
+            None.
+        """
+
         if not self.local_request():
             return
         route = urlsplit(self.path).path
@@ -220,10 +293,39 @@ class Handler(SimpleHTTPRequestHandler):
         self.reply(HTTPStatus.OK, {"saved": True})
 
     def list_directory(self, path: str) -> None:
+        """
+        Comment by Sam
+        Rejects requests to list the contents of a directory.
+
+        Args:
+            path: The path of the directory requested by the client.
+	        self: Refers to the current instance of the save store class.
+
+        Returns:
+            None.
+        """
+
         self.send_error(HTTPStatus.NOT_FOUND, "Directory listing is disabled.")
 
 
 def main() -> None:
+    """
+    Comment by Yi
+    Parses command-line options for the server port, save-data directory,
+    and frontend directory. Verifies that the frontend has been built,
+    configures the JavaScript MIME type, and runs the server until it is
+    interrupted.
+
+    Command-line options:
+        --port: Port on which to run the server. Defaults to 8790.
+        --data-dir: Directory used to store the SQLite save database.
+        --directory: Directory containing the frontend build files.
+
+    Returns:
+        None. However:
+        If the frontend directory does not contain index.html, SystemExit is raised. 
+    """
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8790)
     parser.add_argument("--data-dir", type=Path, default=ROOT / ".data")

@@ -153,9 +153,21 @@ class GameServer(ThreadingHTTPServer):
 
 
 class Handler(SimpleHTTPRequestHandler):
+	""" 
+	Comment by Sam
+	handles incoming HTTP requests for the game
+	"""
     server: GameServer
 
     def __init__(self, *args: Any, **kwargs: Any):
+		""" 
+		Comment by Sam
+		initialises request handler using games server directory 
+		retreives request and hands it onto the parent request handler
+		Args: 
+			*args: Positional arguments provided by HTTP server
+			**Kwargs: Additional keyword arguments passed onto parent handler 
+		"""
         super().__init__(*args, directory=str(args[2].directory), **kwargs)
 
     def end_headers(self) -> None:

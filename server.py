@@ -1,4 +1,6 @@
-"""Local-first Python/SQLite save server. Python 3.11+, standard library only.
+"""
+Comment by Quin
+Local-first Python/SQLite save server. Python 3.11+, standard library only.
 
 Build the frontend with `npm run build`, then `python server.py`.
 The server deliberately binds to loopback and does not collect telemetry.
@@ -23,6 +25,17 @@ STAGES = {"admissions", "choice", "event", "assessment", "report", "ended"}
 
 
 def validate_payload(payload: Any) -> dict[str, Any]:
+    """
+    Comment by Sam
+    Validates game data before allowing the data to be stored.
+    checks the version of the save, player info, and required information. 
+    makes sure that the values, save timestamp, and file sizes are valid
+    Args:
+        payload: the game data that needs to be validated expected data type is dictionary
+    Returns:
+        ValueError: if information does not meet requirements or is invalid
+        payload: returns original game data if all checks pass
+    """
     """Reject malformed data before it is stored. The TS client validates again on load."""
     if not isinstance(payload, dict) or not isinstance(payload.get("state"), dict):
         raise ValueError("Expected an object containing state and savedAt.")
@@ -53,16 +66,45 @@ def validate_payload(payload: Any) -> dict[str, Any]:
 
 
 class SaveStore:
+    """
+    Comment by Sam
+    class manages data using a sqlite database
+    supports up to 3 save slots
+    """
+    
     def __init__(self, path: Path):
+        """
+        Comment by Sam
+        initializes the save database, creates save table if needed
+        Args:
+            self: refers to the current instance of the Savestore class
+            path: file pathway where SQlite database is stored
+        Returns: None
+        """
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self.connect()) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS saves (slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND 3), payload TEXT NOT NULL)")
 
+    
     def connect(self) -> sqlite3.Connection:
+        """
+        Comment by Sam
+        create and return a connection to database
+        Args:
+            self: refers to the current instance of the Savestore class
+        Returns: 
+            active SQlite database connection with 10 secound timeout
+        """
         return sqlite3.connect(self.path, timeout=10)
 
     def put(self, slot: int, payload: dict[str, Any]) -> None:
+        """
+        Comment by Sam
+        Validates and stores game data within a specific save slot
+        if save slot has previous data, it is overwritten with the new payload
+        
+        """
         if slot not in (1, 2, 3):
             raise ValueError("Choose save slot 1, 2, or 3.")
         validate_payload(payload)

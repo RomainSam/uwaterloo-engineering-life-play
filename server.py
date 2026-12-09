@@ -103,7 +103,12 @@ class SaveStore:
         Comment by Sam
         Validates and stores game data within a specific save slot
         if save slot has previous data, it is overwritten with the new payload
-        
+        Args:
+            self: refers to the current instance of the Savestore class
+            slot: the three save slots (int) 1,2,3
+            payload: dictionary containing game save data
+        Returns:
+            ValueError: if slot number is not a valid int or if payload does not pass checks
         """
         if slot not in (1, 2, 3):
             raise ValueError("Choose save slot 1, 2, or 3.")
@@ -112,6 +117,14 @@ class SaveStore:
             db.execute("INSERT INTO saves(slot,payload) VALUES (?,?) ON CONFLICT(slot) DO UPDATE SET payload=excluded.payload", (slot, json.dumps(payload, allow_nan=False)))
 
     def all(self) -> dict[str, Any]:
+        """
+        Comment by Sam
+        retrieves all saved game data from database
+        Args: 
+            self:refers to the current instance of the Savestore class
+        Returns:
+            returns a dict[str,any] mapping save slots as strings to their corresponding payload
+        """
         with closing(self.connect()) as db:
             return {str(slot): json.loads(payload) for slot, payload in db.execute("SELECT slot,payload FROM saves ORDER BY slot")}
 

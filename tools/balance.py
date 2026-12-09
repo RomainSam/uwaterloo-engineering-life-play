@@ -13,6 +13,8 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
 
+
+def wilson(successes: int, total: int) -> tuple[float, float]:
 """
 Comment by Yi
 Calculates the 95% wilson confidence interval for a success rate
@@ -24,7 +26,6 @@ Returns:
     confidence interval between 0-1
     returns (0,0) if total is 0
 """
-def wilson(successes: int, total: int) -> tuple[float, float]:
     if not total:
         return 0, 0
     p, z = successes / total, 1.96
@@ -33,6 +34,7 @@ def wilson(successes: int, total: int) -> tuple[float, float]:
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
     return max(0, center - half), min(1, center + half)
 
+def summarize(records: list[dict]) -> list[str]:
 """
 Comment by Yi
 summarizes simulation records by difficulty and strategy
@@ -43,7 +45,6 @@ Returns:
     lines: a list of strings containing a table of statistics such as number of runs, graduation rate, 
     average gpa, median cash, and cali value per run
 """
-def summarize(records: list[dict]) -> list[str]:
     groups: dict[str, list[dict]] = defaultdict(list)
     for run in records:
         groups[f'{run["difficulty"]:8} / {run["strategy"]:8}'].append(run)
@@ -53,6 +54,8 @@ def summarize(records: list[dict]) -> list[str]:
         lines.append(f'{label:27} {len(runs):4}  {wins / len(runs):7.1%}      {mean(r["gpa"] for r in runs):5.1f}%   ${median(r["cash"] for r in runs):10,.0f}  {mean(r["cali"] for r in runs):.2f}')
     return lines
 
+
+def check(records: list[dict]) -> list[str]:
 """
 Comment by Yi
 checks that every run that "graduates" meets the set requirement
@@ -66,7 +69,6 @@ Returns:
     errors: returns a list of strings containing information regarding the checks for passing and
     difficulty. returns a empty string if all checks are true
 """
-def check(records: list[dict]) -> list[str]:
     errors = []
     for r in records:
         if r["ending"] not in {"graduated", "academic", "afm", "career", "burnout", "funding"}:
@@ -88,6 +90,8 @@ def check(records: list[dict]) -> list[str]:
             errors.append(f"Reckless play outlasts balanced play in {difficulty}.")
     return errors
 
+
+def main() -> None:
 """
 Comment by Yi
 runs the analysis of the records of past games and prints the 95% wilson confidence interval
@@ -99,7 +103,6 @@ Args:
 Returns:
         No return, prints directly to console, error message if check() fails
 """
-def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("--check", action="store_true")

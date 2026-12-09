@@ -1,4 +1,6 @@
-"""Summarize seeded TypeScript campaigns and enforce broad balance guardrails.
+"""
+Comment by Quin
+Summarize seeded TypeScript campaigns and enforce broad balance guardrails.
 
 node --experimental-strip-types tools/simulate.ts --runs 1000 --output balance-report.json
 python tools/balance.py balance-report.json --check
@@ -11,7 +13,17 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
 
-
+"""
+Comment by Yi
+Calculates the 95% wilson confidence interval for a success rate
+Args: 
+    successes: Number of successful outcomes (int)
+    total: Number of attempts (int)
+Returns: 
+    a tuple (lower_bound, upper_bound) that represents the lower and upper limits of the
+    confidence interval between 0-1
+    returns (0,0) if total is 0
+"""
 def wilson(successes: int, total: int) -> tuple[float, float]:
     if not total:
         return 0, 0
@@ -21,7 +33,16 @@ def wilson(successes: int, total: int) -> tuple[float, float]:
     half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
     return max(0, center - half), min(1, center + half)
 
-
+"""
+Comment by Yi
+summarizes simulation records by difficulty and strategy
+Args:
+    records: a list of dictionaries that contain information of simulation results, we only use the
+    difficulty, strategy, ending gpa, cash, and cali values in this function
+Returns: 
+    lines: a list of strings containing a table of statistics such as number of runs, graduation rate, 
+    average gpa, median cash, and cali value per run
+"""
 def summarize(records: list[dict]) -> list[str]:
     groups: dict[str, list[dict]] = defaultdict(list)
     for run in records:
@@ -32,7 +53,19 @@ def summarize(records: list[dict]) -> list[str]:
         lines.append(f'{label:27} {len(runs):4}  {wins / len(runs):7.1%}      {mean(r["gpa"] for r in runs):5.1f}%   ${median(r["cash"] for r in runs):10,.0f}  {mean(r["cali"] for r in runs):.2f}')
     return lines
 
-
+"""
+Comment by Yi
+checks that every run that "graduates" meets the set requirement
+of 8 terms, 6 co-ops, and a GPA of at least 60.
+also evaluates the difficulties of balanced, cozy, crunch, and devil. 
+making sure that the winrates of each are within expectations
+Args:
+    records: a list of dictionaries that contain information of simulation results.
+    we use the seed, ending, term, coops, gpa, difficulty, and strategy values in this function
+Returns:
+    errors: returns a list of strings containing information regarding the checks for passing and
+    difficulty. returns a empty string if all checks are true
+"""
 def check(records: list[dict]) -> list[str]:
     errors = []
     for r in records:
@@ -55,7 +88,17 @@ def check(records: list[dict]) -> list[str]:
             errors.append(f"Reckless play outlasts balanced play in {difficulty}.")
     return errors
 
-
+"""
+Comment by Yi
+runs the analysis of the records of past games and prints the 95% wilson confidence interval
+for the winrate on balanced difficulty.
+Also runs the check() function if needed, error message if fail otherwise prints success message.
+Args:
+    report: path to report file where information on past games is stored
+    --check: activates the check() function 
+Returns:
+        No return, prints directly to console, error message if check() fails
+"""
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
